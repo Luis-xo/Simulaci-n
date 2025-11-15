@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación: 2 partículas en B = ±B𝑘̂</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+        }
+        
+        .control-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .control-section:last-child {
+            border-bottom: none;
+        }
+        
+        .control-section h3 {
+            color: #2a5298;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .particle-label {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .particle1-color {
+            background: #ff4444;
+        }
+        
+        .particle2-color {
+            background: #4444ff;
+        }
+        
+        .control-group {
+            margin-bottom: 12px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .control-group input[type="number"],
+        .control-group input[type="range"] {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+        
+        .control-group input[type="range"] {
+            padding: 0;
+        }
+        
+        .range-value {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: bold;
+            color: #2a5298;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #218838;
+        }
+        
+        .btn-secondary {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0a800;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .canvas-container {
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        
+        .info-panel {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        
+        .info-panel h4 {
+            color: #1e3c72;
+            margin-bottom: 8px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Simulación: 2 partículas en B = ±B𝑘̂ (centro común) ⚡</h1>
+        
+        <div class="main-content">
+            <div class="controls">
+                <div class="control-section">
+                    <h3><span class="particle-label particle1-color"></span>Partícula 1 (P1 - Roja)</h3>
+                    <div class="control-group">
+                        <label>Carga Q₁ (C × 10⁻⁶):</label>
+                        <input type="number" id="q1" value="1" step="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>Masa m₁ (kg × 10⁻⁶):</label>
+                        <input type="number" id="m1" value="1" step="0.1" min="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>Radio r₁ (píxeles):</label>
+                        <input type="number" id="r1" value="100" step="10" min="10">
+                    </div>
+                    <div class="control-group">
+                        <label>Velocidad inicial |v₁| (m/s):</label>
+                        <input type="number" id="v1" value="50" step="5" min="1">
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <h3><span class="particle-label particle2-color"></span>Partícula 2 (P2 - Azul)</h3>
+                    <div class="control-group">
+                        <label>Carga Q₂ (C × 10⁻⁶):</label>
+                        <input type="number" id="q2" value="1" step="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>Masa m₂ (kg × 10⁻⁶):</label>
+                        <input type="number" id="m2" value="2" step="0.1" min="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>Radio r₂ (píxeles):</label>
+                        <input type="number" id="r2" value="150" step="10" min="10">
+                    </div>
+                    <div class="control-group">
+                        <label>Velocidad inicial |v₂| (m/s):</label>
+                        <input type="number" id="v2" value="50" step="5" min="1">
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <h3>🧲 Campo Magnético</h3>
+                    <div class="control-group">
+                        <label>Magnitud B (T):</label>
+                        <input type="number" id="bMag" value="0.5" step="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>Dirección (hacia dentro ⊗ / fuera ⊙):</label>
+                        <select id="bDir" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #ced4da;">
+                            <option value="1">Fuera del plano (+B𝑘̂ ⊙)</option>
+                            <option value="-1">Dentro del plano (-B𝑘̂ ⊗)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <h3>⚙️ Visualización</h3>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showVelocity" checked>
+                        <label for="showVelocity">Mostrar vectores velocidad</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showForce" checked>
+                        <label for="showForce">Mostrar vectores fuerza</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showTrails" checked>
+                        <label for="showTrails">Mostrar trazas</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showCenter" checked>
+                        <label for="showCenter">Mostrar centro común</label>
+                    </div>
+                    <div class="control-group">
+                        <label>Escala de vectores: <span class="range-value" id="scaleValue">1.5</span></label>
+                        <input type="range" id="vectorScale" min="0.1" max="3" value="1.5" step="0.1">
+                    </div>
+                    <div class="control-group">
+                        <label>Velocidad angular: <span class="range-value" id="angSpeedValue">1.0</span></label>
+                        <input type="range" id="angSpeed" min="0.1" max="3" value="1" step="0.1">
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" id="startBtn">▶ Iniciar</button>
+                    <button class="btn-secondary" id="pauseBtn">⏸ Pausar</button>
+                </div>
+                <div class="button-group">
+                    <button class="btn-danger" id="resetBtn">🔄 Reiniciar</button>
+                </div>
+                
+                <div class="info-panel">
+                    <h4>📊 Información</h4>
+                    <div class="info-row">
+                        <span>Tiempo:</span>
+                        <span id="timeDisplay">0.00 s</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Ángulo P1:</span>
+                        <span id="angle1Display">0°</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Ángulo P2:</span>
+                        <span id="angle2Display">0°</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="canvas-container">
+                <canvas id="canvas" width="800" height="600"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let animationId;
+        let isRunning = false;
+        let time = 0;
+        
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        
+        // Partículas en movimiento circular
+        class CircularParticle {
+            constructor(q, m, radius, speed, startAngle, color, name) {
+                this.q = q * 1e-6;
+                this.m = m * 1e-6;
+                this.radius = radius;
+                this.speed = speed;
+                this.angle = startAngle;
+                this.color = color;
+                this.name = name;
+                this.trail = [];
+                this.maxTrailLength = 500;
+                
+                // Calcular velocidad angular
+                this.updateAngularVelocity();
+            }
+            
+            updateAngularVelocity() {
+                // Velocidad angular = velocidad / radio
+                this.angularVelocity = this.speed / this.radius;
+            }
+            
+            update(dt, angSpeedMultiplier) {
+                // Actualizar ángulo según la dirección del campo magnético
+                const B = parseFloat(document.getElementById('bMag').value);
+                const Bdir = parseInt(document.getElementById('bDir').value);
+                
+                // Para cargas positivas con B hacia fuera: giro antihorario
+                // Para cargas positivas con B hacia dentro: giro horario
+                // Para cargas negativas: al revés
+                const direction = (this.q > 0 ? 1 : -1) * Bdir;
+                
+                this.angle += direction * this.angularVelocity * dt * angSpeedMultiplier;
+                
+                // Mantener ángulo en rango [0, 2π]
+                if (this.angle > Math.PI * 2) this.angle -= Math.PI * 2;
+                if (this.angle < 0) this.angle += Math.PI * 2;
+                
+                // Calcular posición
+                const x = centerX + this.radius * Math.cos(this.angle);
+                const y = centerY + this.radius * Math.sin(this.angle);
+                
+                // Guardar traza
+                this.trail.push({x, y});
+                if (this.trail.length > this.maxTrailLength) {
+                    this.trail.shift();
+                }
+                
+                // Calcular velocidad tangencial
+                this.vx = -this.speed * Math.sin(this.angle) * direction;
+                this.vy = this.speed * Math.cos(this.angle) * direction;
+                
+                // Calcular fuerza magnética (apunta hacia el centro)
+                const B_value = B * Bdir;
+                this.Fx = this.q * (this.vy * B_value);
+                this.Fy = this.q * (-this.vx * B_value);
+                
+                return {x, y};
+            }
+            
+            draw(showVelocity, showForce, vectorScale) {
+                const pos = {
+                    x: centerX + this.radius * Math.cos(this.angle),
+                    y: centerY + this.radius * Math.sin(this.angle)
+                };
+                
+                // Traza
+                if (document.getElementById('showTrails').checked && this.trail.length > 1) {
+                    ctx.strokeStyle = this.color;
+                    ctx.globalAlpha = 0.4;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    for (let i = 1; i < this.trail.length; i++) {
+                        ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                    }
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+                
+                // Círculo de órbita
+                ctx.strokeStyle = this.color;
+                ctx.globalAlpha = 0.2;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, this.radius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+                
+                // Partícula
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Etiqueta
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText(this.name, pos.x - 10, pos.y - 15);
+                
+                // Vector velocidad
+                if (showVelocity) {
+                    const scale = vectorScale * 3;
+                    const vx_end = pos.x + this.vx * scale;
+                    const vy_end = pos.y + this.vy * scale;
+                    
+                    // Vector velocidad total (verde)
+                    drawArrow(pos.x, pos.y, vx_end, vy_end, '#00ff00', 3);
+                    ctx.fillStyle = '#00ff00';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText('v', vx_end + 10, vy_end);
+                    
+                    // Componente x (cyan)
+                    drawArrow(pos.x, pos.y, pos.x + this.vx * scale, pos.y, '#00ffff', 2);
+                    ctx.fillStyle = '#00ffff';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.fillText('vₓ', pos.x + this.vx * scale / 2, pos.y - 10);
+                    
+                    // Componente y (magenta)
+                    drawArrow(pos.x + this.vx * scale, pos.y, vx_end, vy_end, '#ff00ff', 2);
+                    ctx.fillStyle = '#ff00ff';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.fillText('vᵧ', vx_end + 10, pos.y + this.vy * scale / 2);
+                    
+                    // Líneas punteadas para formar el rectángulo
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(pos.x + this.vx * scale, pos.y);
+                    ctx.lineTo(pos.x + this.vx * scale, vy_end);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                
+                // Vector fuerza
+                if (showForce) {
+                    const scale = vectorScale * 1500;
+                    drawArrow(pos.x, pos.y, pos.x + this.Fx * scale, pos.y + this.Fy * scale, '#ffff00', 3);
+                    ctx.fillStyle = '#ffff00';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText('F', pos.x + this.Fx * scale + 10, pos.y + this.Fy * scale);
+                }
+                
+                return pos;
+            }
+        }
+        
+        function drawArrow(x1, y1, x2, y2, color, width) {
+            const headLength = 12;
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLength * Math.cos(angle - Math.PI / 6), y2 - headLength * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headLength * Math.cos(angle + Math.PI / 6), y2 - headLength * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+        }
+        
+        let particle1, particle2;
+        
+        function initParticles() {
+            const q1 = parseFloat(document.getElementById('q1').value);
+            const m1 = parseFloat(document.getElementById('m1').value);
+            const r1 = parseFloat(document.getElementById('r1').value);
+            const v1 = parseFloat(document.getElementById('v1').value);
+            
+            const q2 = parseFloat(document.getElementById('q2').value);
+            const m2 = parseFloat(document.getElementById('m2').value);
+            const r2 = parseFloat(document.getElementById('r2').value);
+            const v2 = parseFloat(document.getElementById('v2').value);
+            
+            // Ambas partículas empiezan a la derecha (ángulo 0)
+            particle1 = new CircularParticle(q1, m1, r1, v1, 0, '#ff4444', 'P1');
+            particle2 = new CircularParticle(q2, m2, r2, v2, 0, '#4444ff', 'P2');
+            
+            time = 0;
+        }
+        
+        function drawBackground() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Campo magnético
+            const B = parseFloat(document.getElementById('bMag').value);
+            const Bdir = parseInt(document.getElementById('bDir').value);
+            
+            ctx.fillStyle = 'rgba(100, 100, 200, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Símbolos del campo
+            ctx.fillStyle = 'rgba(150, 150, 255, 0.3)';
+            ctx.font = '24px Arial';
+            const spacing = 70;
+            for (let x = spacing; x < canvas.width; x += spacing) {
+                for (let y = spacing; y < canvas.height; y += spacing) {
+                    if (Bdir === 1) {
+                        // ⊙ (saliendo)
+                        ctx.beginPath();
+                        ctx.arc(x, y, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(150, 150, 255, 0.3)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(x, y, 10, 0, Math.PI * 2);
+                        ctx.stroke();
+                    } else {
+                        // ⊗ (entrando)
+                        ctx.fillText('×', x - 8, y + 8);
+                    }
+                }
+            }
+            
+            // Centro común
+            if (document.getElementById('showCenter').checked) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 12px Arial';
+                ctx.fillText('Centro', centerX + 12, centerY + 5);
+            }
+            
+            // Información del campo
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText(`B = ${Bdir > 0 ? '+' : '-'}${B.toFixed(2)}T 𝑘̂ ${Bdir === 1 ? '⊙' : '⊗'}`, 15, 30);
+        }
+        
+        function animate() {
+            if (!isRunning) return;
+            
+            const dt = 0.016; // ~60 FPS
+            const angSpeedMultiplier = parseFloat(document.getElementById('angSpeed').value);
+            
+            particle1.update(dt, angSpeedMultiplier);
+            particle2.update(dt, angSpeedMultiplier);
+            
+            drawBackground();
+            
+            const showVelocity = document.getElementById('showVelocity').checked;
+            const showForce = document.getElementById('showForce').checked;
+            const vectorScale = parseFloat(document.getElementById('vectorScale').value);
+            
+            particle1.draw(showVelocity, showForce, vectorScale);
+            particle2.draw(showVelocity, showForce, vectorScale);
+            
+            time += dt * angSpeedMultiplier;
+            document.getElementById('timeDisplay').textContent = time.toFixed(2) + ' s';
+            
+            // Actualizar ángulos
+            const angle1Deg = (particle1.angle * 180 / Math.PI).toFixed(0);
+            const angle2Deg = (particle2.angle * 180 / Math.PI).toFixed(0);
+            document.getElementById('angle1Display').textContent = angle1Deg + '°';
+            document.getElementById('angle2Display').textContent = angle2Deg + '°';
+            
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        // Controles
+        document.getElementById('startBtn').addEventListener('click', () => {
+            if (!particle1 || !particle2) {
+                initParticles();
+            }
+            isRunning = true;
+            animate();
+        });
+        
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            isRunning = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+        });
+        
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            isRunning = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+            initParticles();
+            drawBackground();
+            particle1.draw(true, true, parseFloat(document.getElementById('vectorScale').value));
+            particle2.draw(true, true, parseFloat(document.getElementById('vectorScale').value));
+        });
+        
+        document.getElementById('vectorScale').addEventListener('input', (e) => {
+            document.getElementById('scaleValue').textContent = parseFloat(e.target.value).toFixed(1);
+        });
+        
+        document.getElementById('angSpeed').addEventListener('input', (e) => {
+            document.getElementById('angSpeedValue').textContent = parseFloat(e.target.value).toFixed(1);
+        });
+        
+        // Actualizar velocidad angular cuando cambian los parámetros
+        ['r1', 'r2', 'v1', 'v2'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => {
+                if (particle1 && particle2) {
+                    particle1.radius = parseFloat(document.getElementById('r1').value);
+                    particle1.speed = parseFloat(document.getElementById('v1').value);
+                    particle1.updateAngularVelocity();
+                    
+                    particle2.radius = parseFloat(document.getElementById('r2').value);
+                    particle2.speed = parseFloat(document.getElementById('v2').value);
+                    particle2.updateAngularVelocity();
+                }
+            });
+        });
+        
+        // Inicialización
+        initParticles();
+        drawBackground();
+        particle1.draw(true, true, 1.5);
+        particle2.draw(true, true, 1.5);
+    </script>
+</body>
+</html>
